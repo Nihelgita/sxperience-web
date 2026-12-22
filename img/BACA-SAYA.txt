@@ -1,8 +1,0 @@
-Taruh foto kegiatan di folder ini dengan nama persis:
-ice-breaking.jpg
-workshop.jpg
-showcase.jpg
-donasi.jpg
-
-Kalau foto belum ada, web menampilkan ilustrasi biru sebagai pengganti.
-Gunakan foto yang ada izin dokumentasinya dan jangan memakai foto data peserta asli.
