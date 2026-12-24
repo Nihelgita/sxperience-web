@@ -196,3 +196,7 @@ h1,h2,h3{letter-spacing:-.01em}
 #app{counter-reset:sec}h2.sec-t{font-size:1.7rem;text-transform:uppercase;text-align:left!important;margin-top:2.8rem}
 h2.sec-t:before{counter-increment:sec;content:"0" counter(sec) " —";display:block;font-size:.75rem;letter-spacing:.18em;color:#0b7fb5}
 html[data-mode=admin] h1{font-size:1.9rem}html[data-mode=admin] .stat{font-size:1.7rem}
+
+.deco i.star{color:#ffd45a;font-style:normal;line-height:1;animation:twinkle 2.8s ease-in-out infinite}
+@media (max-width:760px){.deco i.star:nth-of-type(odd){display:none}}
+@media (prefers-reduced-motion:reduce){.deco i.star{animation:none}}
