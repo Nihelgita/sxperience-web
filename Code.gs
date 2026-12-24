@@ -1,5 +1,6 @@
 // Pasang di sheet tracking: Extensions > Apps Script > Deploy > Web app (Execute as: Me, Access: Anyone)
 const TRACK='1Lv-CYMnE-wv8VB8DyaGlFmdL-Q5h2HAxZy_84wNuORA', KODE='SX-YWII-01', MAX=50;
+const BAYAR=''; // contoh: 'Transfer ke BANK 123 a.n. NAMA'
 function privat(){ // kontak disimpan di spreadsheet TERPISAH, bukan di tracking anonim
   const p=PropertiesService.getScriptProperties(); let id=p.getProperty('PRIV');
   if(!id){const n=SpreadsheetApp.create('SxPerience - Kontak (PRIVAT)');id=n.getId();p.setProperty('PRIV',id);
@@ -29,7 +30,7 @@ function doPost(e){
     rel.appendRow([id,'REL-'+id.slice(4),KODE,safe(r.area),don?'Pendukung Donasi':'Relawan Hadir di Lokasi',don?'Tanpa Sesi (Donasi)':'Sesi Penuh (07.50-13.00)','Terkonfirmasi',don?'Donasi Saja':'',don?'Tidak Perlu':'Belum Briefing',safe(r.acc||'Tidak Ada'),'-','']);
     if(r.pledge!=='none')dn.appendRow(['DON-'+id.slice(4),KODE,id,don?'Donasi Jarak Jauh':'Relawan Hadir',r.pledge==='uang'?'Uang Tunai':'Barang Preloved',safe(r.pdesc),'','','Baru Komitmen',0,'-','Yayasan YWII']);
     let email='sent';
-    try{MailApp.sendEmail(r.email,'Pendaftaran SxPerience: '+id,'Halo, pendaftaranmu tercatat dengan ID '+id+'. Panitia akan menghubungimu.');}catch(x){email='pending';}
+    try{MailApp.sendEmail(r.email,'Pendaftaran SxPerience: '+id,'Halo '+r.name+',\n\nPendaftaran SxPerience kamu sudah tercatat.\nID: '+id+'\nJalur: '+(don?'Donasi':'Volunteer di lokasi')+'\nAcara: Minggu, 10 Januari 2027, YWII Depok'+(don?'':'\nKedatangan: 07.50 WIB\nBiaya: Rp35.000 (sementara)')+((!don||r.pledge==='uang')?'\n\nPembayaran (paling lambat 9 Januari, tulis ID di berita transfer): '+(BAYAR||'info rekening menyusul dari panitia.'):'')+'\n\nPanitia akan menghubungimu lewat WhatsApp atau email.\nStudentsxCEOs Jakarta');}catch(x){email='pending';}
     return json({ok:true,id:id,email:email});
   }finally{lock.releaseLock();}
 }
