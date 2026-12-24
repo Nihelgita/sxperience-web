@@ -19,6 +19,7 @@ function doPost(e){
   const lock=LockService.getScriptLock(); lock.waitLock(20000);
   try{
     const r=JSON.parse(e.postData.contents), don=r.path==='donasi';
+    if(r.action)return admin(r);
     if(!r.name||!/^\S+@\S+\.\S+$/.test(r.email))return json({ok:false,error:'Data tidak lengkap.'});
     const d=rows().filter(x=>x[11]==='Terkonfirmasi');
     if(d.some(x=>x[3]===r.email&&x[5]===r.path))return json({ok:false,error:'Email ini sudah terdaftar.'});
@@ -31,6 +32,22 @@ function doPost(e){
     if(r.pledge!=='none')dn.appendRow(['DON-'+id.slice(4),KODE,id,don?'Donasi Jarak Jauh':'Relawan Hadir',r.pledge==='uang'?'Uang Tunai':'Barang Preloved',safe(r.pdesc),'','','Baru Komitmen',0,'-','Yayasan YWII']);
     let email='sent';
     try{MailApp.sendEmail(r.email,'Pendaftaran SxPerience: '+id,'Halo '+r.name+',\n\nPendaftaran SxPerience kamu sudah tercatat.\nID: '+id+'\nJalur: '+(don?'Donasi':'Volunteer di lokasi')+'\nAcara: Minggu, 10 Januari 2027, YWII Depok'+(don?'':'\nKedatangan: 07.50 WIB\nBiaya: Rp35.000 (sementara)')+((!don||r.pledge==='uang')?'\n\nPembayaran (paling lambat 9 Januari, tulis ID di berita transfer): '+(BAYAR||'info rekening menyusul dari panitia.'):'')+'\n\nPanitia akan menghubungimu lewat WhatsApp atau email.\nStudentsxCEOs Jakarta');}catch(x){email='pending';}
+    privat().getRange(privat().getLastRow(),14).setValue(email);
     return json({ok:true,id:id,email:email});
   }finally{lock.releaseLock();}
+}
+// Kata sandi disimpan di Project Settings > Script properties: PASS_org, PASS_anr, PASS_fin
+function admin(q){
+  const pw=PropertiesService.getScriptProperties().getProperty('PASS_'+q.role);
+  if(!pw||q.pw!==pw)return json({ok:false,error:'Kata sandi salah atau belum diatur.'});
+  const s=privat(), i=rows().findIndex(x=>x[0]===q.id), ss=SpreadsheetApp.openById(TRACK);
+  const each=(tab,col,fn)=>{const t=ss.getSheetByName(tab),v=t.getDataRange().getValues();for(let n=v.length-1;n>=0;n--)if(v[n][col]===q.id)fn(t,n+1);};
+  if(q.action!=='list'){
+    if(q.role!=='org'||i<0)return json({ok:false,error:'Tidak diizinkan.'});
+    if(q.action==='delete'){s.deleteRow(i+2);each('Data Relawan',0,(t,n)=>t.deleteRow(n));each('Donasi & Pledge',2,(t,n)=>t.deleteRow(n));}
+    if(q.action==='cancel'){s.getRange(i+2,12).setValue('Dibatalkan');each('Data Relawan',0,(t,n)=>t.getRange(n,7).setValue('Dibatalkan'));}
+    if(q.action==='attend'){const v=['Hadir','Tidak hadir'].includes(q.value)?q.value:'-';s.getRange(i+2,13).setValue(v);each('Data Relawan',0,(t,n)=>t.getRange(n,8).setValue(v));}
+  }
+  const o=q.role==='org';
+  return json({ok:true,regs:rows().filter(x=>x[0]).map(x=>({id:x[0],name:o?String(x[2]):'',email:o?String(x[3]):'',phone:o?String(x[4]):'',path:x[5],shift:x[5]==='donasi'?'-':'S1',area:x[6],acc:q.role==='fin'?'':x[7],pledge:x[8],pdesc:String(x[9]),status:x[11]==='Terkonfirmasi'?'confirmed':'cancelled',att:x[12]||'-',email_st:x[13]||'sent'}))});
 }
